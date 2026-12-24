@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Moj Novi Početak – Praćenje navika</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #273449;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent-smoke: #10b981;
+      --accent-alc: #38bdf8;
+      --danger: #ef4444;
+      --warn: #fbbf24;
+      --border: #334155;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 20px; display: flex; justify-content: center; }
+    .container { width: 100%; max-width: 840px; }
+
+    .auth-box {
+      max-width: 420px; margin: 50px auto; background: var(--card);
+      padding: 30px; border-radius: 16px; border: 1px solid var(--border);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+    }
+    .auth-box h1 { font-size: 1.55rem; margin-bottom: 8px; text-align: center; }
+    .auth-box p { color: var(--muted); font-size: 0.92rem; text-align: center; margin-bottom: 20px; }
+
+    input, button, select {
+      width: 100%; padding: 12px 14px; border-radius: 10px; font-size: 1rem; outline: none;
+    }
+    input, select {
+      background: #0f172a; border: 1px solid var(--border); color: var(--text); margin-bottom: 12px;
+    }
+    input:focus, select:focus { border-color: var(--accent-alc); }
+
+    button { border: none; font-weight: 600; cursor: pointer; transition: 0.18s; }
+    .btn-primary { background: var(--accent-smoke); color: #052e22; }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-secondary { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-secondary:hover { background: var(--card-hover); }
+    .btn-warn { background: rgba(251, 191, 36, 0.14); color: var(--warn); border: 1px solid rgba(251, 191, 36, 0.35); }
+    .btn-warn:hover { background: rgba(251, 191, 36, 0.25); }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .btn-danger:hover { background: var(--danger); color: #fff; }
+
+    .toggle-auth { text-align: center; margin-top: 16px; font-size: 0.9rem; color: var(--muted); cursor: pointer; }
+    .toggle-auth span { color: var(--accent-alc); text-decoration: underline; }
+
+    .header {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      margin-bottom: 22px; padding-bottom: 16px; border-bottom: 1px solid var(--border);
+    }
+    .header h2 { font-size: 1.35rem; }
+    .header small { color: var(--muted); display: block; font-size: 0.85rem; }
+    .btn-logout { width: auto; padding: 9px 16px; font-size: 0.88rem; }
+
+    .grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+    @media (min-width: 720px) { .grid { grid-template-columns: 1fr 1fr; } }
+
+    .card {
+      background: var(--card); border-radius: 16px; padding: 22px;
+      border: 1px solid var(--border); display: flex; flex-direction: column; gap: 16px;
+    }
+    .card-title { font-size: 1.2rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .badge-smoke { color: var(--accent-smoke); }
+    .badge-alc { color: var(--accent-alc); }
+
+    .timer-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center;
+      background: #0f172a; padding: 14px 8px; border-radius: 12px; border: 1px solid var(--border);
+    }
+    .timer-num { font-size: 1.5rem; font-weight: 800; line-height: 1.2; }
+    .timer-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+
+    .meta { font-size: 0.9rem; color: var(--muted); display: flex; flex-direction: column; gap: 5px; }
+    .meta strong { color: var(--text); }
+    .saved-money { font-size: 1.12rem; font-weight: 700; color: var(--warn); margin-top: 4px; }
+
+    .controls { display: flex; flex-direction: column; gap: 8px; margin-top: auto; }
+    .inline-edit { display: flex; flex-direction: column; gap: 6px; background: #0f172a; padding: 12px; border-radius: 10px; border: 1px solid var(--border); }
+    .inline-edit label { font-size: 0.8rem; color: var(--muted); }
+    .inline-edit input { margin-bottom: 4px; padding: 9px 10px; font-size: 0.92rem; }
+
+    .sos-banner {
+      margin-top: 18px; background: rgba(251, 191, 36, 0.12); border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fef3c7; padding: 14px 16px; border-radius: 12px; font-size: 0.95rem;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    }
+
+    .history-box {
+      margin-top: 22px; background: var(--card); padding: 20px;
+      border-radius: 16px; border: 1px solid var(--border);
+    }
+    .history-box h3 { font-size: 1.08rem; margin-bottom: 12px; }
+    .history-item {
+      padding: 11px 0; border-bottom: 1px solid var(--border); font-size: 0.88rem;
+      display: flex; justify-content: space-between; gap: 12px; color: var(--muted); flex-wrap: wrap;
+    }
+    .history-item:last-child { border-bottom: none; }
+    .history-item strong { color: var(--text); }
+
+    .hidden { display: none !important; }
+    .error { color: #fca5a5; font-size: 0.86rem; margin-bottom: 12px; text-align: center; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- PRIJAVA / REGISTRACIJA -->
+  <div id="authView" class="auth-box">
+    <h1 id="authTitle">Prijava</h1>
+    <p>Prati svoj put bez cigareta i alkohola</p>
+    <div id="authError" class="error hidden"></div>
+
+    <div id="nameFields" class="hidden">
+      <input type="text" id="firstName" placeholder="Ime" autocomplete="given-name" />
+      <input type="text" id="lastName" placeholder="Prezime" autocomplete="family-name" />
+    </div>
+    <input type="email" id="email" placeholder="Email adresa" autocomplete="email" />
+    <input type="password" id="password" placeholder="Lozinka (min. 6 karaktera)" autocomplete="current-password" />
+
+    <button id="authSubmit" class="btn-primary">Prijavi se</button>
+    <div class="toggle-auth" id="toggleAuth">
+      Nemaš nalog? <span>Registruj se</span>
+    </div>
+  </div>
+
+  <!-- APLIKACIJA -->
+  <div id="appView" class="hidden">
+    <div class="header">
+      <div>
+        <h2 id="userName">Korisnik</h2>
+        <small id="userEmail">email@primjer.com</small>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button id="sosBtn" class="btn-warn btn-logout">SOS</button>
+        <button id="logoutBtn" class="btn-secondary btn-logout">Odjavi se</button>
+      </div>
+    </div>
+
+    <div id="sosBanner" class="sos-banner hidden">
+      <span id="sosText">Duboko udahni. Želja traje samo nekoliko minuta.</span>
+      <button class="btn-secondary btn-logout" onclick="hideSos()">Zatvori</button>
+    </div>
+
+    <div class="grid">
+      <!-- CIGARETE -->
+      <div class="card">
+        <div class="card-title badge-smoke">🚭 Cigarete</div>
+        <div class="timer-grid">
+          <div><div class="timer-num" id="sDays">0</div><div class="timer-label">Dana</div></div>
+          <div><div class="timer-num" id="sHours">0</div><div class="timer-label">Sati</div></div>
+          <div><div class="timer-num" id="sMins">0</div><div class="timer-label">Min</div></div>
+          <div><div class="timer-num" id="sSecs">0</div><div class="timer-label">Sek</div></div>
+        </div>
+        <div class="meta">
+          <div>Prestao/la: <strong id="sStartText">-</strong></div>
+          <div>Dnevni trošak: <strong id="sCostText">0.00 €</strong></div>
+          <div class="saved-money">Ušteđeno: <span id="sSaved">0.00 €</span></div>
+        </div>
+        <div class="controls">
+          <button class="btn-secondary" onclick="toggleEdit('smoke')">✎ Podesi datum i cijenu</button>
+          <div id="smokeEdit" class="inline-edit hidden">
+            <label>Datum i vrijeme prestanka:</label>
+            <input type="datetime-local" id="sDateInput" />
+            <label>Prosječan dnevni trošak (€):</label>
+            <input type="number" step="0.1" min="0" id="sCostInput" placeholder="npr. 3.5" />
+            <button class="btn-primary" onclick="saveHabit('smoke')">Sačuvaj</button>
+          </div>
+          <button class="btn-danger" onclick="resetHabit('smoke')">↺ Resetuj (Ponovo sam zapalio)</button>
+        </div>
+      </div>
+
+      <!-- ALKOHOL -->
+      <div class="card">
+        <div class="card-title badge-alc">🚫 Alkohol</div>
+        <div class="timer-grid">
+          <div><div class="timer-num" id="aDays">0</div><div class="timer-label">Dana</div></div>
+          <div><div class="timer-num" id="aHours">0</div><div class="timer-label">Sati</div></div>
+          <div><div class="timer-num" id="aMins">0</div><div class="timer-label">Min</div></div>
+          <div><div class="timer-num" id="aSecs">0</div><div class="timer-label">Sek</div></div>
+        </div>
+        <div class="meta">
+          <div>Prestao/la: <strong id="aStartText">-</strong></div>
+          <div>Dnevni trošak: <strong id="aCostText">0.00 €</strong></div>
+          <div class="saved-money">Ušteđeno: <span id="aSaved">0.00 €</span></div>
+        </div>
+        <div class="controls">
+          <button class="btn-secondary" onclick="toggleEdit('alcohol')">✎ Podesi datum i cijenu</button>
+          <div id="alcoholEdit" class="inline-edit hidden">
+            <label>Datum i vrijeme prestanka:</label>
+            <input type="datetime-local" id="aDateInput" />
+            <label>Prosječan dnevni trošak (€):</label>
+            <input type="number" step="0.1" min="0" id="aCostInput" placeholder="npr. 5.0" />
+            <button class="btn-primary" onclick="saveHabit('alcohol')">Sačuvaj</button>
+          </div>
+          <button class="btn-danger" onclick="resetHabit('alcohol')">↺ Resetuj (Ponovo sam popio)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="history-box">
+      <h3>Istorija prethodnih nizova</h3>
+      <div id="historyList">
+        <div class="history-item">Još nema zabilježenih resetovanja. Samo naprijed!</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import {
+    getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import {
+    getFirestore, doc, getDoc, setDoc, updateDoc, arrayUnion
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBZfsbS1dKcWvod5snEFcJirN9MBa8RUTY",
+    authDomain: "moj-novi-pocetak.firebaseapp.com",
+    projectId: "moj-novi-pocetak",
+    storageBucket: "moj-novi-pocetak.firebasestorage.app",
+    messagingSenderId: "280528208235",
+    appId: "1:280528208235:web:afb44b9ad196bee8f08c2e"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  let isRegister = false;
+  let currentUser = null;
+  let userData = null;
+  let timerInterval = null;
+
+  const authView = document.getElementById("authView");
+  const appView = document.getElementById("appView");
+  const authTitle = document.getElementById("authTitle");
+  const authError = document.getElementById("authError");
+  const nameFields = document.getElementById("nameFields");
+  const authSubmit = document.getElementById("authSubmit");
+  const toggleAuth = document.getElementById("toggleAuth");
+
+  const sosMessages = [
+    "Sačekaj 5 minuta i popij čašu vode – kriza brzo prolazi.",
+    "Svaki sat bez cigarete i alkohola je pobjeda za tvoj organizam.",
+    "Pogledaj koliko si već uštedio – ne vraćaj se na početak."
+  ];
+
+  document.getElementById("sosBtn").addEventListener("click", () => {
+    const msg = sosMessages[Math.floor(Math.random() * sosMessages.length)];
+    document.getElementById("sosText").textContent = msg;
+    document.getElementById("sosBanner").classList.remove("hidden");
+  });
+  window.hideSos = () => document.getElementById("sosBanner").classList.add("hidden");
+
+  toggleAuth.addEventListener("click", () => {
+    isRegister = !isRegister;
+    authTitle.textContent = isRegister ? "Registracija" : "Prijava";
+    authSubmit.textContent = isRegister ? "Napravi nalog" : "Prijavi se";
+    nameFields.classList.toggle("hidden", !isRegister);
+    toggleAuth.innerHTML = isRegister
+      ? 'Već imaš nalog? <span>Prijavi se</span>'
+      : 'Nemaš nalog? <span>Registruj se</span>';
+    authError.classList.add("hidden");
+  });
+
+  authSubmit.addEventListener("click", async () => {
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+    authError.classList.add("hidden");
+
+    try {
+      if (isRegister) {
+        const firstName = document.getElementById("firstName").value.trim();
+        const lastName = document.getElementById("lastName").value.trim();
+        if (!firstName || !lastName) throw new Error("Unesi ime i prezime.");
+
+        const cred = await createUserWithEmailAndPassword(auth, email, password);
+        const now = new Date().toISOString();
+        const defaultDoc = {
+          firstName,
+          lastName,
+          email,
+          smoke: { startDate: now, dailyCost: 3.5 },
+          alcohol: { startDate: now, dailyCost: 0 },
+          history: []
+        };
+        await setDoc(doc(db, "users", cred.user.uid), defaultDoc);
+      } else {
+        await signInWithEmailAndPassword(auth, email, password);
+      }
+    } catch (err) {
+      authError.textContent = err.message;
+      authError.classList.remove("hidden");
+    }
+  });
+
+  document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
+
+  onAuthStateChanged(auth, async (user) => {
+    if (user) {
+      currentUser = user;
+      const ref = doc(db, "users", user.uid);
+      const snap = await getDoc(ref);
+      if (snap.exists()) {
+        userData = snap.data();
+      } else {
+        const now = new Date().toISOString();
+        userData = {
+          firstName: "Korisnik",
+          lastName: "",
+          email: user.email,
+          smoke: { startDate: now, dailyCost: 0 },
+          alcohol: { startDate: now, dailyCost: 0 },
+          history: []
+        };
+        await setDoc(ref, userData);
+      }
+      renderApp();
+      authView.classList.add("hidden");
+      appView.classList.remove("hidden");
+    } else {
+      currentUser = null;
+      userData = null;
+      clearInterval(timerInterval);
+      authView.classList.remove("hidden");
+      appView.classList.add("hidden");
+    }
+  });
+
+  function formatDateTime(iso) {
+    if (!iso) return "-";
+    const d = new Date(iso);
+    return d.toLocaleString("sr-ME", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  }
+
+  function toInputDateTime(iso) {
+    const d = new Date(iso);
+    const offset = d.getTimezoneOffset() * 60000;
+    return new Date(d.getTime() - offset).toISOString().slice(0, 16);
+  }
+
+  function renderApp() {
+    document.getElementById("userName").textContent = `${userData.firstName} ${userData.lastName}`.trim();
+    document.getElementById("userEmail").textContent = userData.email || "";
+
+    document.getElementById("sStartText").textContent = formatDateTime(userData.smoke.startDate);
+    document.getElementById("sCostText").textContent = `${Number(userData.smoke.dailyCost || 0).toFixed(2)} €`;
+    document.getElementById("sDateInput").value = toInputDateTime(userData.smoke.startDate);
+    document.getElementById("sCostInput").value = userData.smoke.dailyCost || 0;
+
+    document.getElementById("aStartText").textContent = formatDateTime(userData.alcohol.startDate);
+    document.getElementById("aCostText").textContent = `${Number(userData.alcohol.dailyCost || 0).toFixed(2)} €`;
+    document.getElementById("aDateInput").value = toInputDateTime(userData.alcohol.startDate);
+    document.getElementById("aCostInput").value = userData.alcohol.dailyCost || 0;
+
+    renderHistory();
+    clearInterval(timerInterval);
+    updateTimers();
+    timerInterval = setInterval(updateTimers, 1000);
+  }
+
+  function updateTimers() {
+    if (!userData) return;
+    calcTimer("smoke", "s");
+    calcTimer("alcohol", "a");
+  }
+
+  function calcTimer(type, prefix) {
+    const start = new Date(userData[type].startDate).getTime();
+    const diff = Math.max(0, Date.now() - start);
+
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+    const mins = Math.floor((diff / (1000 * 60)) % 60);
+    const secs = Math.floor((diff / 1000) % 60);
+
+    document.getElementById(`${prefix}Days`).textContent = days;
+    document.getElementById(`${prefix}Hours`).textContent = hours;
+    document.getElementById(`${prefix}Mins`).textContent = mins;
+    document.getElementById(`${prefix}Secs`).textContent = secs;
+
+    const dailyCost = Number(userData[type].dailyCost || 0);
+    const saved = (diff / (1000 * 60 * 60 * 24)) * dailyCost;
+    document.getElementById(`${prefix}Saved`).textContent = `${saved.toFixed(2)} €`;
+  }
+
+  function renderHistory() {
+    const list = document.getElementById("historyList");
+    const hist = userData.history || [];
+    if (hist.length === 0) {
+      list.innerHTML = `<div class="history-item">Još nema zabilježenih resetovanja. Samo naprijed!</div>`;
+      return;
+    }
+    list.innerHTML = [...hist].reverse().map(item => `
+      <div class="history-item">
+        <span>
+          <strong>${item.type === "smoke" ? "🚭 Cigarete" : "🚫 Alkohol"}</strong> — trajalo ${item.duration}
+          ${item.reason ? `<em>(${item.reason})</em>` : ""}
+        </span>
+        <span>${formatDateTime(item.resetAt)}</span>
+      </div>
+    `).join("");
+  }
+
+  window.toggleEdit = (type) => {
+    document.getElementById(`${type}Edit`).classList.toggle("hidden");
+  };
+
+  window.saveHabit = async (type) => {
+    const prefix = type === "smoke" ? "s" : "a";
+    const dateVal = document.getElementById(`${prefix}DateInput`).value;
+    const costVal = Math.max(0, parseFloat(document.getElementById(`${prefix}CostInput`).value) || 0);
+    if (!dateVal) return;
+
+    const newIso = new Date(dateVal).toISOString();
+    userData[type] = { startDate: newIso, dailyCost: costVal };
+
+    await updateDoc(doc(db, "users", currentUser.uid), {
+      [type]: userData[type]
+    });
+
+    document.getElementById(`${type}Edit`).classList.add("hidden");
+    renderApp();
+  };
+
+  window.resetHabit = async (type) => {
+    const label = type === "smoke" ? "cigareta" : "alkohola";
+    if (!confirm(`Da li si siguran da želiš da resetuješ brojač za ${label}? Prethodni niz će biti sačuvan u istoriji.`)) return;
+
+    const reason = prompt("Kratak razlog (opciono, npr. stres, društvo, slavlje):") || "";
+
+    const start = new Date(userData[type].startDate).getTime();
+    const diff = Math.max(0, Date.now() - start);
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+    const nowIso = new Date().toISOString();
+
+    const entry = {
+      type,
+      duration: `${days}d ${hours}h`,
+      reason: reason.trim(),
+      resetAt: nowIso
+    };
+
+    userData[type].startDate = nowIso;
+    userData.history = userData.history || [];
+    userData.history.push(entry);
+
+    await updateDoc(doc(db, "users", currentUser.uid), {
+      [`${type}.startDate`]: nowIso,
+      history: arrayUnion(entry)
+    });
+
+    renderApp();
+  };
+</script>
+</body>
+</html>
